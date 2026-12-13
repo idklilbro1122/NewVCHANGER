@@ -1,0 +1,15 @@
+name: Build Windows app
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r requirements.txt
+      - run: pyinstaller --noconfirm --windowed --name UndeadVoiceEngine --collect-all sounddevice --collect-all _sounddevice_data app.py
+      - run: choco install innosetup -y
+      - run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+      - uses: actions/upload-artifact@v4
+        with: { name: UndeadVoiceEngine-Setup, path: Output/UndeadVoiceEngine-Setup.exe }
